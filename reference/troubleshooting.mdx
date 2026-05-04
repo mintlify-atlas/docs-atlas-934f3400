@@ -1,0 +1,55 @@
+---
+title: "Troubleshooting LosslessSwitcher issues"
+description: "Fix common problems with LosslessSwitcher: detection failures, audio interruptions, permission errors, and device compatibility issues."
+---
+
+Most issues with LosslessSwitcher fall into one of a few categories: admin permission errors that prevent OSLog access, Apple Music configuration issues that stop detection from working, or hardware limitations that restrict which sample rates a device can accept. The sections below cover the most common problems and what to do about each.
+
+<AccordionGroup>
+  <Accordion title="Sample rate is not switching when I change tracks">
+    Check each of the following:
+
+    - **Enable Lossless Audio in Apple Music.** Go to **Music > Settings > Playback** and confirm that Lossless Audio is turned on. LosslessSwitcher relies on CoreAudio log entries that only appear when Apple Music decodes a lossless stream.
+    - **Confirm you are running as an admin user.** LosslessSwitcher reads system logs using `OSLogStore.local()`, which requires administrator privileges. If the current account is not an admin, detection silently fails.
+    - **Check that the track is actually lossless.** AAC and other lossy formats do not produce the `ACAppleLosslessDecoder.cpp` log entries that LosslessSwitcher looks for. The menu bar title will not update for lossy tracks.
+    - **Quit and relaunch LosslessSwitcher.** If the app was launched before Apple Music or before Lossless Audio was enabled, restarting it resets the MediaRemote listener and detection state.
+  </Accordion>
+
+  <Accordion title="The app shows 'Requires Privileges' and exits">
+    LosslessSwitcher checks on launch whether the current user is an administrator. If the check fails, it shows an alert with the message "Requires Privileges" and terminates.
+
+    - The OSLog API (`OSLogStore.local()`) is restricted to admin users by Apple. This is not a bug in LosslessSwitcher — it is an OS-level restriction.
+    - Log in with, or switch to, an administrator account before launching LosslessSwitcher.
+    - Standard (non-admin) accounts cannot read the local OSLog store and cannot use LosslessSwitcher.
+  </Accordion>
+
+  <Accordion title="I hear audio interruptions when tracks change">
+    Brief audio dropouts when LosslessSwitcher switches the sample rate are expected behavior. Changing a CoreAudio device's nominal sample rate or physical stream format causes the audio subsystem to reinitialize, which produces a short interruption.
+
+    - This is a system-level behavior, not something LosslessSwitcher can prevent.
+    - There is no setting to disable or reduce the dropout duration.
+    - The interruption is typically under one second.
+  </Accordion>
+
+  <Accordion title="My DAC or audio device is not switching to the correct rate">
+    - **Verify your device supports the target sample rate.** Not all DACs support every standard rate. For example, some devices support 96 kHz but not 88.2 kHz, or 192 kHz but not 176.4 kHz. LosslessSwitcher can only set rates the device advertises as supported.
+    - **Enable "Prefer Closest Sample Rate Multiple."** If your device supports 88.2 kHz but not 176.4 kHz, enabling this setting tells LosslessSwitcher to use 88.2 kHz (a whole-number multiple) rather than the nearest raw value. See [Prefer closest sample rate multiple](/guides/sample-rate-multiples) for details.
+    - **Select the device explicitly.** Open the LosslessSwitcher menu bar item, go to **Selected Device**, and select your audio device by name. If LosslessSwitcher is targeting the wrong device, selecting it manually will fix the mismatch.
+  </Accordion>
+
+  <Accordion title="Battery draining faster than usual">
+    LosslessSwitcher polls the OSLog store each time a track changes — up to 5 attempts spaced 2 seconds apart, meaning up to 10 seconds of polling per track change. On a MacBook, frequent track changes (e.g., short tracks or shuffle mode) will result in more polling and higher CPU activity.
+
+    - This is a known limitation noted in the README.
+    - There is no setting to reduce polling frequency or disable the retry timer.
+    - Using LosslessSwitcher while plugged in avoids any battery impact.
+  </Accordion>
+
+  <Accordion title="Steven Slate Audio VSX interference">
+    Steven Slate Audio VSX and LosslessSwitcher are known to conflict when both are running and controlling the same audio device.
+
+    - Both applications attempt to manage CoreAudio device state, which can cause them to interfere with each other.
+    - See [GitHub discussion #100](https://github.com/vincentneo/LosslessSwitcher/discussions/100) for reported behavior and any available workarounds from the community.
+    - Quitting VSX before using LosslessSwitcher is the most reliable way to avoid conflicts.
+  </Accordion>
+</AccordionGroup>

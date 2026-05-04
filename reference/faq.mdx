@@ -1,0 +1,45 @@
+---
+title: "Frequently asked questions about LosslessSwitcher"
+description: "Answers to common questions about LosslessSwitcher: how it works, what's required, audio interruptions, DAC support, and licensing."
+---
+
+These are the most common questions about LosslessSwitcher, covering how it works under the hood, what hardware and software it requires, and what its limitations are. For step-by-step setup help, see [Installation](/installation) and [Requirements](/requirements).
+
+<AccordionGroup>
+  <Accordion title="Why does LosslessSwitcher require an admin account?">
+    LosslessSwitcher reads CoreAudio log entries using Apple's `OSLogStore.local()` API to determine the sample rate of the currently playing track. Apple restricts this API to administrator accounts — standard users cannot access the local log store.
+
+    This limitation is documented in the [Apple Developer Forums](https://developer.apple.com/forums/thread/677068). Because of this restriction, LosslessSwitcher cannot be sandboxed and cannot run from a standard account.
+  </Accordion>
+
+  <Accordion title="Can I use LosslessSwitcher with Spotify or other streaming apps?">
+    No. LosslessSwitcher is specifically designed for Apple Music's lossless audio pipeline. It detects sample rates by parsing CoreAudio log entries that are only produced when the Music app decodes an Apple Lossless (ALAC) stream. Other streaming apps use different audio pipelines and do not produce these log entries.
+  </Accordion>
+
+  <Accordion title="Does it work with Bluetooth audio devices?">
+    Bluetooth audio devices typically do not expose sample rate switching through CoreAudio in the same way wired USB or optical devices do. LosslessSwitcher may not be able to change the sample rate on a Bluetooth device, and attempting to do so may have no effect. Wired DACs and audio interfaces are the intended use case.
+  </Accordion>
+
+  <Accordion title="What happens when I play a non-lossless (AAC or lossy) track?">
+    LosslessSwitcher only detects sample rates from lossless tracks. Lossy formats such as AAC do not trigger the `ACAppleLosslessDecoder.cpp` log entries that the app looks for, so no new rate will be detected and the device will stay at the rate set by the previous track.
+
+    The menu bar display will continue to show the last detected rate rather than updating.
+  </Accordion>
+
+  <Accordion title="Will LosslessSwitcher switch rates on the built-in speakers?">
+    LosslessSwitcher can switch the sample rate on any CoreAudio output device, including the Mac's internal speakers. However, the built-in speakers resample all audio internally, so changing the nominal sample rate has no audible effect. The benefit of sample rate matching is only realized with external DACs and audio interfaces capable of true high-resolution playback.
+  </Accordion>
+
+  <Accordion title="Is LosslessSwitcher open source? What license does it use?">
+    Yes. LosslessSwitcher is open source and licensed under the [GPL-3.0 license](https://github.com/vincentneo/LosslessSwitcher/blob/main/LICENSE). The source code is available on GitHub at [https://github.com/vincentneo/LosslessSwitcher](https://github.com/vincentneo/LosslessSwitcher).
+  </Accordion>
+
+  <Accordion title="Which version should I use?">
+    The version depends on which macOS you are running:
+
+    - **v1.x** — use this on macOS 11.4 (Big Sur) through macOS 15.3.x (Sequoia). The latest stable release is [v1.1](https://github.com/vincentneo/LosslessSwitcher/releases/tag/1.1.0).
+    - **v2.x beta** — use this on macOS 15.4 (Sequoia) and later. Version 2.x is currently in beta and uses an updated internal architecture. The latest beta is available on the [releases page](https://github.com/vincentneo/LosslessSwitcher/releases).
+
+    If you are unsure, check [Requirements](/requirements) for a full breakdown.
+  </Accordion>
+</AccordionGroup>

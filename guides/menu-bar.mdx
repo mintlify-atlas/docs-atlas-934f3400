@@ -1,0 +1,35 @@
+---
+title: "Using the LosslessSwitcher menu bar item"
+description: "The LosslessSwitcher menu bar item shows your current sample rate and device, with options to toggle display mode and access all settings."
+---
+
+The menu bar item is LosslessSwitcher's entire UI. There are no windows, no preference panes — everything you need is accessible from a single click on the icon in your menu bar.
+
+## Display modes
+
+LosslessSwitcher supports two display modes for the menu bar item:
+
+- **Icon mode** — displays a music note icon (`music.note` SF Symbol). This is the default.
+- **Sample rate mode** — displays the current sample rate as text, for example `44.1 kHz` or `192.0 kHz / 24 bit` when bit depth switching is enabled.
+
+Toggle between modes using the **Show Sample Rate** or **Show Icon** button at the top of the menu. The label changes based on your current mode.
+
+## Menu contents
+
+Clicking the menu bar item opens a menu with the following items, in order:
+
+| Item | Description |
+|---|---|
+| Sample rate (large text) | The current device sample rate, e.g. `192.0 kHz`. When bit depth switching is on, shows `192.0 kHz / 24 bit`. |
+| Device name | The name of the active output device, shown in smaller text below the sample rate. |
+| **Show Sample Rate** / **Show Icon** | Toggles the menu bar item between sample rate text and the music note icon. |
+| **Bit Depth Switching** | Enables or disables bit depth switching. A checkmark appears when enabled. |
+| **Prefer Closest Sample Rate Multiple** | Enables or disables sample rate multiple matching. A checkmark appears when enabled. |
+| **Selected Device** | Submenu listing all available output devices. Select one to pin LosslessSwitcher to it. |
+| **About** | Submenu showing the app's current version number and build number. |
+| **Scripting** | Submenu for selecting or clearing a shell script that runs on each sample rate change. |
+| **Quit LosslessSwitcher** | Terminates the app. |
+
+<Note>
+  Brief audio interruptions may occur while the sample rate is switching. This is normal behavior — the audio device momentarily resets as it changes sample rates.
+</Note>

@@ -1,0 +1,48 @@
+---
+title: "System requirements for LosslessSwitcher"
+description: "LosslessSwitcher requires macOS 11.4 or later, an administrator account, and Apple Music with Lossless Audio enabled to detect sample rates."
+---
+
+LosslessSwitcher relies on system APIs that are only available from macOS 11.4 onward and that require specific account privileges to access. Before installing, confirm your Mac meets all of the requirements below.
+
+## Requirements
+
+**1. macOS version**
+
+- **Version 1.x (stable):** macOS 11.4 Big Sur or later, up to and including macOS 15.3.x
+- **Version 2.x (beta):** macOS 15.4 or later
+
+If you are unsure which version applies to your Mac, go to **Apple menu > About This Mac** and check the version number.
+
+**2. Administrator account**
+
+LosslessSwitcher uses the OSLog API (`OSLogStore.local()`) to read recent CoreAudio log entries and extract each track's sample rate. macOS restricts access to the local log store to administrator accounts only. You must be logged in as an administrator for sample rate detection to work.
+
+**3. Apple Music with Lossless Audio enabled**
+
+LosslessSwitcher only detects sample rates for lossless tracks. If lossless streaming is turned off in Apple Music, all tracks play at a standard (lossy) quality and no sample rate events are written to the system log. The app will have nothing to detect.
+
+**4. App is not sandboxed — this is intentional**
+
+Because the OSLog API requires access to the system log store, LosslessSwitcher cannot run in the macOS sandbox. The App Store requires sandboxing, which is why LosslessSwitcher is distributed outside of the App Store. This is expected behavior, not a security flaw.
+
+---
+
+<Warning>
+  If you are not logged in as an administrator, LosslessSwitcher will display an alert stating that administrator privileges are required and then exit. Sample rate detection does not degrade gracefully — it simply will not work without admin access. To fix this, switch to an administrator account before launching the app.
+</Warning>
+
+<Info>
+  To enable Lossless Audio in Apple Music:
+
+  1. Open the **Music** app.
+  2. Go to **Music > Settings** (macOS Ventura and later) or **Music > Preferences** (earlier versions).
+  3. Click the **Playback** tab.
+  4. Under **Audio Quality**, enable **Lossless Audio**.
+
+  You can also select the maximum quality tier (Hi-Res Lossless) if your audio hardware supports it.
+</Info>
+
+<Note>
+  On MacBooks and other battery-powered Macs, be aware that LosslessSwitcher periodically queries the system log and CoreAudio device state to detect sample rate changes. This background activity is lightweight, but it may have a small effect on battery life compared to not running the app.
+</Note>

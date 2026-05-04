@@ -1,0 +1,34 @@
+---
+title: "Selecting a specific audio output device"
+description: "Choose which audio device LosslessSwitcher controls. By default it follows your Mac's default output; you can pin it to any output device."
+---
+
+By default, LosslessSwitcher automatically follows whatever device is set as your Mac's default audio output. If you use multiple output devices and want LosslessSwitcher to control a specific one regardless of your default, you can pin it to any device in the list.
+
+## How to select a device
+
+1. Click the LosslessSwitcher menu bar item to open the menu.
+2. Hover over **Selected Device** to open the submenu.
+3. Click a device name. A checkmark appears next to it to confirm the selection.
+
+LosslessSwitcher will now switch the sample rate on that device whenever a new track plays, even if it is not your Mac's current default output.
+
+## How to revert to following the default device
+
+1. Click the LosslessSwitcher menu bar item.
+2. Hover over **Selected Device**.
+3. Click **Default Device**. A checkmark moves to **Default Device** to confirm.
+
+LosslessSwitcher returns to tracking your Mac's system default output.
+
+## Persistence
+
+Your device selection is saved to disk via `UserDefaults`. The selection persists across app restarts and Mac reboots — you do not need to re-select your device each time LosslessSwitcher launches.
+
+## Behavior when a device is unavailable
+
+If the pinned device is disconnected or otherwise unavailable, LosslessSwitcher falls back to the system default output device until the pinned device becomes available again.
+
+<Note>
+  Only output devices appear in the **Selected Device** submenu. Input-only devices (such as microphones) are not listed.
+</Note>

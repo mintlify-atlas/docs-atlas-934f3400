@@ -1,0 +1,72 @@
+---
+title: "How LosslessSwitcher detects and switches sample rates"
+description: "A technical overview of how LosslessSwitcher uses OSLog, CoreAudio, and MediaRemote to detect sample rates and switch audio device settings."
+---
+
+LosslessSwitcher connects three system-level subsystems — the MediaRemote framework, the OSLog store, and CoreAudio — into a single automatic pipeline. When Apple Music starts playing a new lossless track, a MediaRemote callback fires, the app queries recent CoreAudio log entries to extract the sample rate and bit depth, and then sets the output device's nominal sample rate to match. The entire process runs in the background without any input from you.
+
+## Track change detection
+
+LosslessSwitcher uses the `MediaRemoteAdapter` framework (wrapping Apple's private `MediaRemote` framework) through a class called `MediaRemoteController`. On launch, it creates a `MediaController` instance and calls `controller.startListening()` to register for now-playing updates.
+
+When the currently playing track changes in Apple Music, the `onTrackInfoReceived` callback fires. After a one-second delay to allow CoreAudio to write its log entries, the callback invokes `OutputDevices.trackDidChange()`, which records the previous track, sets the current track, and starts the detection process.
+
+## Sample rate detection
+
+`OutputDevices` calls `Console.getRecentEntries(type: .coreAudio)` to read from the local OSLog store. This method:
+
+1. Opens the local log store with `OSLogStore.local()` — this call requires admin privileges.
+2. Sets the start position to `store.position(timeIntervalSinceEnd: -5.0)`, retrieving only entries from the last 5 seconds.
+3. Filters entries with a predicate that matches both the subsystem `com.apple.coreaudio` and the process `Music`.
+
+The resulting log entries are passed to `CMPlayerParser.parseCoreAudioConsoleLogs()`. The parser scans each log message for lines that contain both `ACAppleLosslessDecoder.cpp` and `Input format:`. When it finds a match, it extracts:
+
+- **Sample rate** — the value between `"ch, "` and `" Hz"` in the log message.
+- **Bit depth** — the value between `"from "` and `"-bit source"` in the log message.
+
+**Retry timer:** If the initial detection attempt returns no result (the log entry may not have been written yet), `OutputDevices.renewTimer()` schedules up to 5 additional attempts, each 2 seconds apart. The timer cancels itself once a result is found or all 5 attempts are exhausted.
+
+<Note>
+  `OSLogStore.local()` requires the calling process to run as an administrator. This is why LosslessSwitcher checks admin privileges on launch and exits if the current user is not an admin.
+</Note>
+
+## Sample rate switching
+
+Once a sample rate is detected, `OutputDevices.switchLatestSampleRate()` selects and applies the appropriate device format:
+
+1. **Finds the nearest supported rate** — queries `AudioDevice.nominalSampleRates` from SimplyCoreAudio and picks the value closest to the detected sample rate using a minimum-distance comparison.
+2. **Prefer closest multiple** — if the "Prefer Closest Sample Rate Multiple" setting is on and the device supports half the detected rate (e.g., 88.2 kHz instead of 176.4 kHz), LosslessSwitcher uses that lower multiple instead.
+3. **Applies the format** — with bit-depth switching disabled, calls `AudioDevice.setNominalSampleRate()`. With bit-depth switching enabled, sets `AudioStream.physicalFormat` on the first output stream using the matching `AudioStreamBasicDescription` from the device's available physical formats.
+
+The current sample rate (and bit depth, if enabled) is then displayed in the menu bar.
+
+## Pipeline summary
+
+```
+Apple Music track change
+        │
+        ▼
+MediaRemote callback (onTrackInfoReceived)
+        │
+        ▼
+OutputDevices.trackDidChange()
+        │
+        ▼
+Console.getRecentEntries(type: .coreAudio)
+  └── OSLogStore.local(), last 5 seconds
+  └── predicate: subsystem=com.apple.coreaudio, process=Music
+        │
+        ▼
+CMPlayerParser.parseCoreAudioConsoleLogs()
+  └── matches ACAppleLosslessDecoder.cpp + "Input format:"
+  └── extracts sample rate (Hz) and bit depth
+        │
+        ▼
+OutputDevices.switchLatestSampleRate()
+  └── finds nearest nominal sample rate on device
+  └── sets AudioDevice.setNominalSampleRate()
+      or AudioStream.physicalFormat (bit depth enabled)
+        │
+        ▼
+Menu bar updates with new rate
+```

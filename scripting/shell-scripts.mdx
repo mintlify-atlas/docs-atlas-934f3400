@@ -1,0 +1,93 @@
+---
+title: "Run shell scripts on sample rate changes"
+description: "LosslessSwitcher can invoke any shell script whenever the sample rate changes, passing the new rate and bit depth as arguments automatically."
+---
+
+LosslessSwitcher can call a shell script of your choice every time the sample rate changes. This lets you trigger custom actions — logging, notifications, switching external hardware modes, or anything else your script can do — automatically as tracks change.
+
+## Script arguments
+
+When LosslessSwitcher invokes your script, it passes the following positional arguments:
+
+| Argument | Value | Example |
+|----------|-------|---------|
+| `$1` | Sample rate in Hz, as an integer string | `"44100"`, `"96000"`, `"192000"` |
+| `$2` | Bit depth as an integer string (when available) | `"24"` |
+
+`$2` is present whenever LosslessSwitcher successfully detects the audio format for a track. It may be absent on startup or when the device sample rate is read without an active track change. Your script should handle both cases.
+
+## Select a script
+
+<Steps>
+  <Step title="Open the menu">
+    Click the LosslessSwitcher icon in the menu bar to open the menu.
+  </Step>
+  <Step title="Open Scripting">
+    Hover over **Scripting** to expand the submenu.
+  </Step>
+  <Step title="Choose your script">
+    Click **Select Script...** and pick your shell script in the file picker that appears.
+  </Step>
+  <Step title="Confirm">
+    The selected script path appears at the bottom of the **Scripting** submenu. LosslessSwitcher will now call it on every sample rate change.
+  </Step>
+</Steps>
+
+To remove the script, open **Scripting** > **Clear Selection**.
+
+## Script examples
+
+### Log sample rate to a file
+
+```bash log-sample-rate.sh
+#!/bin/bash
+# $1 = sample rate in Hz, $2 = bit depth (optional)
+SAMPLE_RATE_HZ="$1"
+BIT_DEPTH="${2:-unknown}"
+echo "$(date): ${SAMPLE_RATE_HZ} Hz / ${BIT_DEPTH} bit" >> ~/Library/Logs/lossless-switcher.log
+```
+
+### Send a macOS notification
+
+```bash notify-rate.sh
+#!/bin/bash
+SAMPLE_RATE_HZ="$1"
+RATE_KHZ=$(echo "scale=1; $SAMPLE_RATE_HZ / 1000" | bc)
+osascript -e "display notification \"Sample rate switched to ${RATE_KHZ} kHz\" with title \"LosslessSwitcher\""
+```
+
+### Conditional action based on rate
+
+```bash conditional.sh
+#!/bin/bash
+SAMPLE_RATE_HZ="$1"
+if [ "$SAMPLE_RATE_HZ" -ge 88200 ]; then
+  echo "Hi-Res track detected: ${SAMPLE_RATE_HZ} Hz"
+else
+  echo "Standard lossless: ${SAMPLE_RATE_HZ} Hz"
+fi
+```
+
+## Requirements
+
+<Warning>
+  Your script file must be executable and include a valid shebang line. Without these, LosslessSwitcher will fail silently when attempting to run it.
+
+  Make the script executable before selecting it:
+
+  ```bash
+  chmod +x yourscript.sh
+  ```
+
+  The first line of your script must specify the interpreter, for example:
+
+  ```bash
+  #!/bin/bash
+  ```
+</Warning>
+
+LosslessSwitcher runs scripts via `NSUserUnixTask`. This means shell expansion and environment variables available in interactive terminals may not be present — write scripts that are self-contained or source any required environment explicitly.
+
+<Tip>
+  `$1` is always in Hz. To get kHz, divide by 1000. In bash: `RATE_KHZ=$(echo "scale=1; $1 / 1000" | bc)`.
+</Tip>

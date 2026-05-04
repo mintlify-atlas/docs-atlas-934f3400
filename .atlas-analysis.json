@@ -1,0 +1,72 @@
+{
+  "projectType": "general",
+  "projectName": "LosslessSwitcher",
+  "projectDescription": "A macOS menu bar app that automatically switches your audio device's sample rate to match the currently playing Apple Music lossless track.",
+  "theme": "almond",
+  "primaryColor": "#5B5EA6",
+  "lightColor": "#E8E8F5",
+  "darkColor": "#2D2F5E",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "requirements"
+            ]
+          },
+          {
+            "group": "Using LosslessSwitcher",
+            "pages": [
+              "guides/menu-bar",
+              "guides/device-selection",
+              "guides/bit-depth-switching",
+              "guides/sample-rate-multiples",
+              "guides/login-item"
+            ]
+          },
+          {
+            "group": "Automation & Scripting",
+            "pages": [
+              "scripting/shell-scripts",
+              "scripting/applescript"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/how-it-works",
+              "reference/compatibility",
+              "reference/troubleshooting",
+              "reference/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Automatic sample rate switching when Apple Music track changes",
+    "Menu bar app with real-time sample rate display",
+    "Optional bit depth switching alongside sample rate",
+    "Manual audio device selection or auto-follow default device",
+    "Shell script automation triggered on every sample rate change",
+    "AppleScript support to query current sample rate",
+    "Prefer closest sample rate multiple option",
+    "OSLog-based detection of lossless audio metadata",
+    "Support for macOS Big Sur 11.4 through macOS Sequoia 15.x (v1) and macOS 15.4+ (v2 beta)"
+  ],
+  "publicApiSurface": [
+    "AppleScript command: get latest sample rate",
+    "Shell script hook: invoked with sample rate (Hz) and optional bit depth arguments on each change",
+    "Menu bar toggle: Show Sample Rate / Show Icon",
+    "Menu option: Bit Depth Switching (on/off)",
+    "Menu option: Prefer Closest Sample Rate Multiple (on/off)",
+    "Menu option: Selected Device (default or specific output device)",
+    "Menu option: Scripting > Select Script / Clear Selection"
+  ]
+}

@@ -1,0 +1,42 @@
+---
+title: "Tested Mac models and audio devices"
+description: "A list of Mac models, macOS versions, and DACs and audio interfaces verified to work with LosslessSwitcher by users and the developer."
+---
+
+LosslessSwitcher should work with any Mac running a supported macOS version and any CoreAudio output device that exposes sample rate control. The tables below list combinations that users and the developer have confirmed to work. Your hardware does not need to appear here — if it is a CoreAudio device and your Mac meets the [requirements](/requirements), it is likely to work.
+
+<Note>
+  You can add your combination to this list by modifying the README and opening a pull request on [GitHub](https://github.com/vincentneo/LosslessSwitcher).
+</Note>
+
+## Version 1.x
+
+Supported on macOS 11.4 (Big Sur) through macOS 15.3.x (Sequoia).
+
+| CPU | Mac model | macOS version | Audio device |
+|---|---|---|---|
+| Intel | MacBook Pro 13-inch (Early 2015) | 11.6.2 | Denon AVR-X4400H |
+| Apple Silicon | Mac mini (M1, 2020) | 12.4 | Meridian Explorer 2 |
+| Apple Silicon | MacBook Pro 14-inch (M1 Pro, 2021) | 13.0 | Topping D10 Balanced |
+| Apple Silicon | iMac 24-inch (M1, 2021) | 13.1 | SMSL PO100 |
+| Apple Silicon | Mac Studio (M1 Max, 2022) | 14.4.1 | Hidizs S9 PRO |
+| Intel | MacBook Pro 16-inch (i7, 2019) | 14.6.1 | Fiio KA17 |
+| Apple Silicon | Mac mini (M4, 2024) | 15.3.1 | MOTU M2 |
+
+## Version 2.x
+
+Supported on macOS 15.4 and later. Version 2.x is currently in beta.
+
+| CPU | Mac model | macOS version | Audio device | App version |
+|---|---|---|---|---|
+| Apple Silicon | MacBook Pro 13-inch (M1, 2020) | 15.4.1 | Cambridge Audio CXA81 | 2.0 Beta 1 |
+| Apple Silicon | Mac Studio (M1 Max, 2022) | 15.4.1 | Denon PMA-150H | 2.0 Beta 1 |
+| Apple Silicon | MacBook Pro 14-inch (M4 Pro, 2024) | 15.5 | Cambridge Audio CXA81 | 2.0 Beta 2 |
+
+<Warning>
+  Steven Slate Audio VSX software may interfere with LosslessSwitcher. Both apps may conflict when controlling the audio device at the same time. See [GitHub discussion #100](https://github.com/vincentneo/LosslessSwitcher/discussions/100) for details.
+</Warning>
+
+<Tip>
+  If your Mac and audio device combination works but is not listed here, open a pull request on GitHub to add it to the README. This helps other users know what to expect.
+</Tip>

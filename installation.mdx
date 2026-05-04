@@ -1,0 +1,58 @@
+---
+title: "Download and install LosslessSwitcher on macOS"
+description: "Step-by-step guide to downloading LosslessSwitcher for your macOS version, installing the app, and confirming it runs from the menu bar."
+---
+
+LosslessSwitcher is distributed as two separate release lines to match different macOS versions. Version 1.x is the stable release for macOS 11.4 through 15.3.x. Version 2.x is a beta release built for macOS 15.4 and later. Both are available as free downloads from GitHub Releases.
+
+Before installing, check which macOS version your Mac is running: go to **Apple menu > About This Mac** and note the version number.
+
+<Tabs>
+  <Tab title="Version 1.x (macOS 11.4–15.3)">
+    <Steps>
+      <Step title="Go to the GitHub Releases page">
+        Open [github.com/vincentneo/LosslessSwitcher/releases](https://github.com/vincentneo/LosslessSwitcher/releases) in your browser. Look for the latest release tagged with a `1.x` version number.
+      </Step>
+      <Step title="Download the zip file">
+        Under the **Assets** section of the release, click the `.zip` file to download it. The file downloads to your **Downloads** folder by default.
+      </Step>
+      <Step title="Unzip and move to Applications">
+        Double-click the downloaded `.zip` file to extract it. Drag `LosslessSwitcher.app` into your `/Applications` folder.
+      </Step>
+      <Step title="Open the app">
+        Open **LosslessSwitcher** from your Applications folder. After a moment, a music note icon or sample rate value appears in your menu bar — the app is running.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Version 2.x Beta (macOS 15.4+)">
+    <Steps>
+      <Step title="Go to the GitHub Releases page">
+        Open [github.com/vincentneo/LosslessSwitcher/releases](https://github.com/vincentneo/LosslessSwitcher/releases) in your browser. Look for the latest release tagged with a `2.x` or `beta` version number.
+      </Step>
+      <Step title="Download the zip file">
+        Under the **Assets** section of the beta release, click the `.zip` file to download it. The file downloads to your **Downloads** folder by default.
+      </Step>
+      <Step title="Unzip and move to Applications">
+        Double-click the downloaded `.zip` file to extract it. Drag `LosslessSwitcher.app` into your `/Applications` folder.
+      </Step>
+      <Step title="Open the app">
+        Open **LosslessSwitcher** from your Applications folder. After a moment, a music note icon or sample rate value appears in your menu bar — the app is running.
+      </Step>
+    </Steps>
+
+    <Note>
+      Version 2.x is beta software. It may have rough edges or unexpected behavior. Use version 1.x for a stable experience unless your Mac is running macOS 15.4 or later, where v1.x is not supported.
+    </Note>
+  </Tab>
+</Tabs>
+
+<Warning>
+  macOS may block the app on first launch because it is not distributed through the App Store and is not sandboxed. If you see a security warning:
+
+  1. Open **System Settings > Privacy & Security**.
+  2. Scroll down to the **Security** section.
+  3. Click **Open Anyway** next to the LosslessSwitcher entry.
+  4. Confirm by clicking **Open** in the dialog that appears.
+
+  You only need to do this once. After approval, the app opens normally.
+</Warning>

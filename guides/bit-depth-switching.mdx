@@ -1,0 +1,30 @@
+---
+title: "Enabling bit depth switching alongside sample rate"
+description: "LosslessSwitcher can also switch your audio device's bit depth to match lossless tracks, though this reduces detection accuracy slightly."
+---
+
+By default, LosslessSwitcher only switches the sample rate of your audio device. Bit depth switching is an optional feature that also adjusts the bit depth to match the playing track, so both values reflect the actual lossless stream.
+
+## How to enable bit depth switching
+
+1. Click the LosslessSwitcher menu bar item.
+2. Click **Bit Depth Switching**. A checkmark appears next to it when enabled.
+
+To disable it, click **Bit Depth Switching** again to remove the checkmark.
+
+## What changes when enabled
+
+When bit depth switching is on:
+
+- The menu bar item in sample rate mode displays both values, for example `192.0 kHz / 24 bit` instead of `192.0 kHz`.
+- The same combined format appears in the large text at the top of the menu.
+- Instead of calling `setNominalSampleRate` on the device, LosslessSwitcher sets the device's physical stream format (`AudioStreamBasicDescription`) via the output stream's `physicalFormat` property. This adjusts both sample rate and bit depth in a single operation.
+- The bit depth value is read from recent CoreAudio log entries parsed by the app's log reader.
+
+<Warning>
+  Enabling bit depth switching reduces detection accuracy. The README notes this explicitly and recommends leaving it disabled unless you specifically need bit depth to switch automatically. If you notice tracks being detected incorrectly or sample rates not matching, disable this option first.
+</Warning>
+
+## What happens when disabled
+
+When bit depth switching is off (the default), LosslessSwitcher calls `setNominalSampleRate` directly on the output device. Only the sample rate changes; the bit depth remains at whatever value the device was last set to.

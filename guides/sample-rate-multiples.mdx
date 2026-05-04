@@ -1,0 +1,28 @@
+---
+title: "Prefer closest sample rate multiple option explained"
+description: "The 'Prefer Closest Sample Rate Multiple' option tells LosslessSwitcher to use a supported submultiple when the exact rate isn't available."
+---
+
+Some DACs do not support every standard sample rate. A device might support 88.2 kHz and 192 kHz but not 176.4 kHz, for example. Without any accommodation, LosslessSwitcher would select the nearest supported rate by absolute distance — which may not be the musically correct choice. The **Prefer Closest Sample Rate Multiple** option handles this case by falling back to half the track's sample rate when the exact rate is unavailable.
+
+## How to enable
+
+1. Click the LosslessSwitcher menu bar item.
+2. Click **Prefer Closest Sample Rate Multiple**. A checkmark appears when enabled.
+
+This setting is disabled by default.
+
+## How it works
+
+When the option is enabled, LosslessSwitcher applies this logic after finding the nearest supported sample rate:
+
+1. The nearest supported rate is found by absolute distance from the track's rate.
+2. If that nearest rate does not exactly match the track's rate, **and** the device supports exactly half the track's rate, LosslessSwitcher selects the half rate instead.
+
+**Example:** A track plays at 176.4 kHz. The device does not list 176.4 kHz as a supported rate, but it does support 88.2 kHz (half of 176.4 kHz). With this option enabled, LosslessSwitcher switches the device to 88.2 kHz rather than the next closest rate.
+
+Without this option, LosslessSwitcher picks whichever supported rate is numerically nearest, which could be a rate from a different sample rate family (e.g. 192 kHz).
+
+<Tip>
+  If your DAC does not support Hi-Res rates like 176.4 kHz or 352.8 kHz but does support their halves (88.2 kHz and 176.4 kHz respectively), enable this option to keep switching within the correct sample rate family.
+</Tip>

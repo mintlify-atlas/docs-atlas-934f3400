@@ -1,0 +1,77 @@
+---
+title: "Query LosslessSwitcher state with AppleScript"
+description: "Use the AppleScript command 'get latest sample rate' to read the last known sample rate from LosslessSwitcher in Hz as an integer."
+---
+
+LosslessSwitcher exposes a scriptable interface defined in `LosslessSwitcher.sdef`, which means you can query it from Script Editor, Automator, or any application that supports AppleScript. This is useful for reading the current sample rate programmatically — for example, to drive conditional logic in a larger automation workflow.
+
+## Available command
+
+### `get latest sample rate`
+
+Returns the last known sample rate as an integer, in Hz.
+
+| Return value | Meaning |
+|---|---|
+| Integer (e.g. `44100`, `96000`, `192000`) | Last detected sample rate in Hz |
+| `-1` | Sample rate not yet detected |
+| `-1000` | App delegate not available (app not fully initialised) |
+
+<Note>
+  The returned value is always in Hz. Divide by 1000 to convert to kHz (e.g. `192000 / 1000` = `192` kHz).
+</Note>
+
+## Examples
+
+### Get sample rate from Script Editor
+
+Open **Script Editor**, paste the following, then click **Run** with LosslessSwitcher running:
+
+```applescript
+tell application "LosslessSwitcher"
+    get latest sample rate
+end tell
+-- Returns an integer, e.g. 192000
+```
+
+### Use in a larger script
+
+```applescript
+tell application "LosslessSwitcher"
+    set sampleRateHz to get latest sample rate
+end tell
+
+if sampleRateHz >= 88200 then
+    display dialog "Hi-Res Lossless: " & (sampleRateHz / 1000) & " kHz"
+else if sampleRateHz > 0 then
+    display dialog "Lossless: " & (sampleRateHz / 1000) & " kHz"
+else
+    display dialog "Sample rate not yet available."
+end if
+```
+
+## How to use
+
+<Steps>
+  <Step title="Make sure LosslessSwitcher is running">
+    The app must be running for the AppleScript command to return a value.
+  </Step>
+  <Step title="Open Script Editor">
+    Launch **Script Editor** from `/Applications/Utilities/` or via Spotlight.
+  </Step>
+  <Step title="Enter the command">
+    Type or paste the AppleScript command targeting LosslessSwitcher.
+  </Step>
+  <Step title="Run the script">
+    Click **Run**. The result appears in the output area at the bottom of the Script Editor window.
+  </Step>
+</Steps>
+
+## Error values
+
+<Note>
+  If the command returns a negative number, it indicates a state rather than a real sample rate:
+
+  - **`-1`** — LosslessSwitcher is running but has not detected a sample rate yet. Wait for a lossless track to start playing.
+  - **`-1000`** — The app delegate is not available. This typically means the app has not fully finished launching.
+</Note>

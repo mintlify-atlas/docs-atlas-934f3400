@@ -1,0 +1,46 @@
+---
+title: "LosslessSwitcher: What it does and why you need it"
+description: "Learn how LosslessSwitcher automatically matches your Mac audio device sample rate to Apple Music lossless tracks without any manual steps."
+---
+
+Apple Music streams lossless audio at precise sample rates — 44.1 kHz, 48 kHz, 88.2 kHz, 96 kHz, and beyond — but macOS never automatically adjusts the output device to match. Without intervention, every track plays through whatever sample rate your device last used, forcing you to open **Audio MIDI Setup**, find your device, and change the rate by hand after each track change. LosslessSwitcher eliminates that workflow entirely.
+
+## How it works
+
+When you play a lossless track in Apple Music, LosslessSwitcher intercepts the track change event using the MediaRemote framework, then reads the audio metadata (sample rate and bit depth) from recent system log entries written by CoreAudio. Once it has the track's sample rate, it sets the connected audio device's nominal sample rate to match — automatically, with no input from you.
+
+The three steps happen in the background every time a new track starts:
+
+1. **MediaRemote callback** — LosslessSwitcher registers a listener that fires whenever the now-playing track changes in Apple Music.
+2. **OSLog query** — The app reads recent CoreAudio log entries to determine the sample rate and bit depth of the new track.
+3. **CoreAudio device update** — LosslessSwitcher calls `setNominalSampleRate` (or sets the physical stream format when bit-depth switching is enabled) on the selected or default output device.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Automatic switching" icon="rotate">
+    Detects every track change and sets your device's sample rate to match the lossless stream — no manual steps needed.
+  </Card>
+  <Card title="Menu bar display" icon="music">
+    Shows the current sample rate (and optionally bit depth) directly in the menu bar, or a music note icon if you prefer a minimal look.
+  </Card>
+  <Card title="Device selection" icon="speaker">
+    Choose a specific output device to control, or leave it on the default device. LosslessSwitcher tracks your selection across restarts.
+  </Card>
+  <Card title="Scripting support" icon="code">
+    Run a shell script every time the sample rate changes — useful for triggering external hardware or logging. Query the current rate via AppleScript.
+  </Card>
+</CardGroup>
+
+<Note>
+  LosslessSwitcher requires an administrator account. The OSLog API used to read CoreAudio entries is restricted to admin users. Because of this, the app is not sandboxed. If you launch it from a standard (non-admin) account, the app will show an alert and exit.
+</Note>
+
+<Info>
+  Two release lines exist for different macOS versions:
+
+  - **v1.x** — supports macOS 11.4 Big Sur through macOS 15.3.x
+  - **v2.x beta** — targets macOS 15.4 and later; uses an updated internal architecture
+
+  If you are unsure which version to use, check [Requirements](/requirements).
+</Info>
